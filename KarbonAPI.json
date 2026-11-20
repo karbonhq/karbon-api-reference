@@ -2891,7 +2891,7 @@
             "description": "The Karbon-generated Client Group key"
           }
         ],
-        "description": "Use the `PUT` method on this endpoint to update full details of a Client Group specified using the `ClientGroupkey`.\n\nUsing the query parameter available to this endpoint, you can also update the Business Card details of the Client Group.\n\n`PrimaryContact` must be one of the Client Group's members. When the request includes `Members` and leaves out the primary contact, the contact is removed from the Client Group and `PrimaryContact` is cleared.\n",
+        "description": "Use the `PUT` method on this endpoint to update full details of a Client Group specified using the `ClientGroupkey`.\n\nUsing the query parameter available to this endpoint, you can also update the Business Card details of the Client Group.\n",
         "operationId": "putClientGroupByID",
         "responses": {
           "204": {
