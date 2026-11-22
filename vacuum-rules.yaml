@@ -1,4 +1,4 @@
-extends: [[spectral:oas, recommended]]
+extends: [[openlint:openapi, all]]
 rules:
   paths-kebab-case: false
   camel-case-properties: false
