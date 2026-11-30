@@ -3560,6 +3560,14 @@
               "externalKey": {
                 "value": "ExternalKey eq '123987456'",
                 "summary": "Return only the Contacts whose ExternalKey matches '123987456'. ExternalKey is the identifier from an integrated external system - XPM Client ID, Xero Contact ID, or QuickBooks Online Intuit Customer ID. Only the eq operator is supported."
+              },
+              "LastModifiedDateTime": {
+                "value": "LastModifiedDateTime ge 2026-11-23T00:00:00Z",
+                "summary": "Return only the Contacts modified at or after 2026-11-23T00:00:00Z. Supports eq, gt, ge, lt and le, combined with and for a range."
+              },
+              "ChangedSinceLastRequest": {
+                "value": "LastModifiedDateTime ge 2026-11-30T09:15:00Z",
+                "summary": "Return the Contacts added or changed since your last request, sent at 09:15 UTC on 2026-11-30. Record the time you send each request and filter on it the next time; use ge rather than gt so a Contact changed in the same second isn't missed."
               }
             },
             "description": "When this parameter is combined with the URI, this endpoint will return a subset of the Contacts that satisfy the `$filter` expression.\n"
@@ -3582,7 +3590,7 @@
             "$ref": "#/components/parameters/TopRecords"
           }
         ],
-        "description": "Use the `GET` method on this endpoint to receive a paginated list of Contacts from your tenant.   Using the query parameters available to this endpoint,  you can also filter the list of Contacts by their full name, email address, or phone number.\n\n**Notes**  <ul>  <li>This endpoint returns a maximum of 100 Contacts at once.</li>  <li>If the query results in more than 100 Contacts, a link to the next set of the results will be given in the `@odata.nextLink` field of the response.</li>  <li>The `$filter` query parameter supports 3 logical operators (`eq`, `contains`, and `and`) and 3 properties to help you form an expression. Usage examples below</li> <table> <thead> <tr>\n<th>Logical Operators</th>\n<th>Purpose</th>\n<th>FullName</th>\n<th>EmailAddress</th>\n<th>PhoneNumber</th>\n</tr> </thead> <tbody>\n<tr>\n<td>eq</td>\n<td>Full-text search</td>\n<td>/v3/Contacts?$filter=FullName eq 'Sample Management\nTeam'</td>\n<td>/v3/Contacts?$filter=EmailAddress eq\n'sample@company.com'</td>\n<td>/v3/Contacts?$filter=PhoneNumber eq\n'1234567890'</td>\n</tr>\n<tr>\n<td>contains</td>\n<td>Partial-text search</td>\n<td>/v3/Contacts?$filter=(contains(FullName, 'Management\nTeam'))</td>\n<td>/v3/Contacts?$filter=(contains(EmailAddress,\n'sample@'))</td>\n<td>/v3/Contacts?$filter=(contains(PhoneNumber,\n'45678'))</td>\n</tr>\n<tr>\n<td>and</td>\n<td>Combines properties</td>\n<td colspan = \"2\">/v3/Contacts?$filter=PhoneNumber eq\n'1234567890' and contains(FullName, 'Management Team')</td>\n</tr>\n</tbody> </table>\n",
+        "description": "Use the `GET` method on this endpoint to receive a paginated list of Contacts from your tenant.   Using the query parameters available to this endpoint,  you can also filter the list of Contacts by their full name, email address, or phone number.\n\n**Notes**  <ul>  <li>This endpoint returns a maximum of 100 Contacts at once.</li>  <li>If the query results in more than 100 Contacts, a link to the next set of the results will be given in the `@odata.nextLink` field of the response.</li>  <li>The `$filter` query parameter supports 3 logical operators (`eq`, `contains`, and `and`) and 3 properties to help you form an expression. Usage examples below</li> <table> <thead> <tr>\n<th>Logical Operators</th>\n<th>Purpose</th>\n<th>FullName</th>\n<th>EmailAddress</th>\n<th>PhoneNumber</th>\n</tr> </thead> <tbody>\n<tr>\n<td>eq</td>\n<td>Full-text search</td>\n<td>/v3/Contacts?$filter=FullName eq 'Sample Management\nTeam'</td>\n<td>/v3/Contacts?$filter=EmailAddress eq\n'sample@company.com'</td>\n<td>/v3/Contacts?$filter=PhoneNumber eq\n'1234567890'</td>\n</tr>\n<tr>\n<td>contains</td>\n<td>Partial-text search</td>\n<td>/v3/Contacts?$filter=(contains(FullName, 'Management\nTeam'))</td>\n<td>/v3/Contacts?$filter=(contains(EmailAddress,\n'sample@'))</td>\n<td>/v3/Contacts?$filter=(contains(PhoneNumber,\n'45678'))</td>\n</tr>\n<tr>\n<td>and</td>\n<td>Combines properties</td>\n<td colspan = \"2\">/v3/Contacts?$filter=PhoneNumber eq\n'1234567890' and contains(FullName, 'Management Team')</td>\n</tr>\n</tbody> </table>\n\n`LastModifiedDateTime` can also be filtered with `eq`, `gt`, `ge`, `lt` and `le`, combined with `and` for a range, e.g. `/v3/Contacts?$filter=LastModifiedDateTime ge 2026-11-01T00:00:00Z and LastModifiedDateTime lt 2026-12-01T00:00:00Z`. It's compared to the whole second, and a value without a time zone offset is read as UTC. `gt`, `ge`, `lt` and `le` on any other property return a `400`.\n",
         "operationId": "getAllContacts",
         "responses": {
           "200": {
@@ -7240,8 +7248,8 @@
       "patch": {
         "tags": ["Files"],
         "operationId": "updateFileDetails",
-        "summary": "Moves a File between Work Item folders",
-        "description": "Use the `PATCH` method on this endpoint to move a Work Item file into one of its Work Item's folders. `FolderPath` is the only property that can be patched, and it must be sent. Send `\"FolderPath\": null` to move the file back to the Work Item's root.\n\nFiles can be moved out of a client portal folder, but not into one. Returns `204`, or `200` with the file's details when `Prefer: return=representation` is sent.",
+        "summary": "Moves a File between Work Item folders, or archives or unarchives it",
+        "description": "Use the `PATCH` method on this endpoint to move a Work Item file into one of its Work Item's folders, to archive or unarchive a file, or both. Send `FolderPath`, `IsArchived` or both; no other property can be patched.\n\n**FolderPath** moves a Work Item file. Send `\"FolderPath\": null` to move the file back to the Work Item's root. Files can be moved out of a client portal folder, but not into one.\n\n**IsArchived** archives the file, as Archive does in Karbon, or restores it with `false`, as Restore does. Archiving a file shared with the client hides it from the client portal without unsharing it, and unarchiving it shows it again. Archiving an archived file, or unarchiving an active one, changes nothing. Only files on a Contact, Organization, Client Group, Work Item or Approval can be archived or unarchived.\n\nAn archived file can't be moved unless the same request sends `\"IsArchived\": false`. If a request with both properties fails part-way, sending it again is safe.\n\nReturns `204`, or `200` with the file's details when `Prefer: return=representation` is sent. A request that sends `IsArchived` gets the file's details only if the application also has access to `GET /v3/FileDetails/{key}`; otherwise it gets `204`.",
         "parameters": [
           {
             "in": "path",
@@ -7250,7 +7258,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The FileContextKey of the file to move.",
+            "description": "The FileContextKey of the file to move, archive or unarchive.",
             "example": "2S3RNjkR66Ln"
           },
           {
@@ -7261,7 +7269,7 @@
               "type": "string",
               "enum": ["return=representation", "return=minimal"]
             },
-            "description": "Send `return=representation` to receive the moved file's details in a `200` response.",
+            "description": "Send `return=representation` to receive the updated file's details in a `200` response.",
             "example": "return=representation"
           }
         ],
@@ -7271,25 +7279,47 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["FolderPath"],
                 "properties": {
                   "FolderPath": {
                     "type": ["string", "null"],
                     "description": "The `Path` of the folder to move the file into, as returned by `GET /v3/WorkItems/{WorkItemKey}/Folders`. Matches ignoring case. `null` or blank moves the file to the Work Item's root.",
                     "example": "Received"
+                  },
+                  "IsArchived": {
+                    "type": "boolean",
+                    "description": "`true` archives the file; `false` unarchives it. Send `false` with `FolderPath` to move an archived file.",
+                    "example": true
                   }
                 }
               },
-              "example": {
-                "FolderPath": "Received"
+              "examples": {
+                "Move": {
+                  "summary": "Move the file into a folder",
+                  "value": {
+                    "FolderPath": "Received"
+                  }
+                },
+                "Archive": {
+                  "summary": "Archive the file",
+                  "value": {
+                    "IsArchived": true
+                  }
+                },
+                "Unarchive and Move": {
+                  "summary": "Unarchive an archived file and move it into a folder",
+                  "value": {
+                    "FolderPath": "Received",
+                    "IsArchived": false
+                  }
+                }
               }
             }
           },
-          "description": "The folder to move the file into"
+          "description": "The folder to move the file into, whether the file is archived, or both"
         },
         "responses": {
           "200": {
-            "description": "File moved; returned when `Prefer: return=representation` is sent",
+            "description": "File updated; returned when `Prefer: return=representation` is sent",
             "content": {
               "application/json": {
                 "schema": {
@@ -7311,21 +7341,21 @@
             }
           },
           "204": {
-            "description": "File moved"
+            "description": "File updated"
           },
           "400": {
-            "description": "Bad Request: `FolderPath` is missing or names no single folder on the file's Work Item, the folder is a client portal folder, another property was sent, the file isn't on a Work Item, or work item folders aren't turned on for the account.",
+            "description": "Bad Request: neither `FolderPath` nor `IsArchived` was sent, another property was sent, `IsArchived` isn't `true` or `false`, `FolderPath` names no single folder on the file's Work Item, the folder is a client portal folder, the file isn't on a Work Item, work item folders aren't turned on for the account, `FolderPath` was sent for an archived file without `\"IsArchived\": false`, or the file can't be archived.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorMessages"
                 },
                 "examples": {
-                  "FolderPath Missing": {
+                  "Nothing to Update": {
                     "value": {
                       "error": {
                         "code": "4002",
-                        "message": "FolderPath is required. Send null to move the file to the work item's root."
+                        "message": "Send FolderPath, IsArchived or both."
                       }
                     }
                   },
@@ -7333,7 +7363,31 @@
                     "value": {
                       "error": {
                         "code": "4002",
-                        "message": "Invalid property to update. Only FolderPath can be patched."
+                        "message": "Invalid property to update. Only FolderPath,IsArchived can be patched."
+                      }
+                    }
+                  },
+                  "IsArchived Invalid": {
+                    "value": {
+                      "error": {
+                        "code": "4002",
+                        "message": "IsArchived must be true or false"
+                      }
+                    }
+                  },
+                  "File Archived": {
+                    "value": {
+                      "error": {
+                        "code": "4002",
+                        "message": "The file is archived. Send IsArchived false to move it."
+                      }
+                    }
+                  },
+                  "File Can't Be Archived": {
+                    "value": {
+                      "error": {
+                        "code": "4002",
+                        "message": "Only files on a contact, organization, client group, work item or approval can be archived or unarchived."
                       }
                     }
                   },
