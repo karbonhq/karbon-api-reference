@@ -83,7 +83,9 @@ Supported operators vary by endpoint and field — not all operators work with a
 | `GET /v3/Contacts`              | `FullName`, `EmailAddress`, `PhoneNumber`, `ContactType`, `ExternalKey`†                                                                                                          | `eq`, `contains`, `and`             |
 | `GET /v3/Contacts`              | `LastModifiedDateTime` (compared to the whole second; no offset = UTC)                                                                                                            | `eq`, `gt`, `ge`, `lt`, `le`, `and` |
 | `GET /v3/Organizations`         | `FullName`, `EmailAddress`, `ContactType`, `ExternalKey`†                                                                                                                         | `eq`, `contains`, `and`             |
+| `GET /v3/Organizations`         | `LastModifiedDateTime` (compared to the whole second; no offset = UTC)                                                                                                            | `eq`, `gt`, `ge`, `lt`, `le`, `and` |
 | `GET /v3/ClientGroups`          | `FullName`                                                                                                                                                        | `eq` only                           |
+| `GET /v3/ClientGroups`          | `LastModifiedDateTime` (compared to the whole second; no offset = UTC)                                                                                            | `eq`, `gt`, `ge`, `lt`, `le`, `and` |
 | `GET /v3/Teams`                 | `Name`                                                                                                                                                            | `eq` only                           |
 | `GET /v3/Roles`                 | `Name`                                                                                                                                                            | `eq` only                           |
 | `GET /v3/WorkItems`             | `AssigneeEmailAddress`, `ClientKey`†, `PrimaryStatus`†, `Title`, `WorkScheduleKey`†, `WorkStatus`, `WorkTemplateKey`†, `WorkType`                                 | `eq`, `contains`†, `and`            |
@@ -106,10 +108,12 @@ Supported operators vary by endpoint and field — not all operators work with a
 GET /v3/Timesheets?$filter=WorkItemKeys/any(x: x in ('2m6pSFxRzcF2', '2y7H6dhQL7mD'))
 ```
 
-**Contacts added or changed since your last request** (record the time you send each request and filter on it next time; `ge`, not `gt`, so a contact changed in the same second isn't missed):
+**Contacts, Organizations or Client Groups added or changed since your last request** (record the time you send each request and filter on it next time; `ge`, not `gt`, so a record changed in the same second isn't missed):
 
 ```
 GET /v3/Contacts?$filter=LastModifiedDateTime ge 2026-11-30T09:15:00Z
+GET /v3/Organizations?$filter=LastModifiedDateTime ge 2026-11-30T09:15:00Z
+GET /v3/ClientGroups?$filter=LastModifiedDateTime ge 2026-11-30T09:15:00Z
 ```
 
 ---
@@ -122,7 +126,7 @@ Append ` desc` to any sortable field for descending order.
 | ------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `GET /v3/Contacts`              | `FullName`, `LastModifiedDateTime`                                                                    |
 | `GET /v3/Organizations`         | `FullName`, `LastModifiedDateTime`                                                                    |
-| `GET /v3/ClientGroups`          | `FullName` (default: `ClientGroupKey`)                                                                |
+| `GET /v3/ClientGroups`          | `FullName`, `LastModifiedDateTime` (default: `ClientGroupKey`; one field only, more returns `400`)     |
 | `GET /v3/WorkItems`             | `StartDate`, `DeadlineDate`                                                                           |
 | `GET /v3/Timesheets`            | `StartDate`, `EndDate`                                                                                |
 | `GET /v3/IndividualTimeEntries` | `Date`                                                                                                |

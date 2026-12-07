@@ -2062,10 +2062,22 @@
             "in": "query",
             "name": "$filter",
             "schema": {
-              "type": "string",
-              "pattern": "^FullName"
+              "type": "string"
             },
-            "example": "FullName eq 'Sample Management Team'",
+            "examples": {
+              "fullName": {
+                "value": "FullName eq 'Sample Management Team'",
+                "summary": "The full name of the Client Group equals 'Sample Management Team'"
+              },
+              "LastModifiedDateTime": {
+                "value": "LastModifiedDateTime ge 2026-11-23T00:00:00Z",
+                "summary": "Return only the Client Groups modified at or after 2026-11-23T00:00:00Z. Supports eq, gt, ge, lt and le, combined with and for a range."
+              },
+              "ChangedSinceLastRequest": {
+                "value": "LastModifiedDateTime ge 2026-11-30T09:15:00Z",
+                "summary": "Return the Client Groups added or changed since your last request, sent at 09:15 UTC on 2026-11-30. Record the time you send each request and filter on it the next time; use ge rather than gt so a Client Group changed in the same second isn't missed."
+              }
+            },
             "description": "When this parameter is combined with the URI, this endpoint will return a subset of the Client Groups that satisfy the `$filter` expression.\n"
           },
           {
@@ -2083,9 +2095,17 @@
               "fullNameDesc": {
                 "value": "FullName desc",
                 "summary": "Order by Full name in descending (Z-A) order"
+              },
+              "lastModifiedDateTime": {
+                "value": "LastModifiedDateTime",
+                "summary": "Order by last modified date, oldest first"
+              },
+              "lastModifiedDateTimeDesc": {
+                "value": "LastModifiedDateTime desc",
+                "summary": "Order by last modified date, newest first"
               }
             },
-            "description": "When this parameter is combined with the URI, this endpoint will return a list of Client Groups, sorted by the available properties.\n"
+            "description": "When this parameter is combined with the URI, this endpoint will return a list of Client Groups, sorted by the available properties. Only one property can be given; more than one returns a `400`.\n"
           },
           {
             "$ref": "#/components/parameters/SkipRecords"
@@ -2094,7 +2114,7 @@
             "$ref": "#/components/parameters/TopRecords"
           }
         ],
-        "description": "Use the `GET` method on this endpoint to receive a paginated list of Client Groups from your tenant.\nUsing the query parameters available to this endpoint, you can also filter the list of Client Groups by their full name.\n\n**Notes**\n\n* This endpoint returns a maximum of 100 Client Groups at once.\n* If the query results in more than 100 Client Groups, a link to the next set of the results will be given in the `@odata.nextLink` field of the response.\n* The `$filter` query parameter supports a logical operator - `eq` and a property to help you form an expression.\n\n",
+        "description": "Use the `GET` method on this endpoint to receive a paginated list of Client Groups from your tenant.\nUsing the query parameters available to this endpoint, you can also filter the list of Client Groups by their full name.\n\n**Notes**\n\n* This endpoint returns a maximum of 100 Client Groups at once.\n* If the query results in more than 100 Client Groups, a link to the next set of the results will be given in the `@odata.nextLink` field of the response.\n* The `$filter` query parameter supports a logical operator - `eq` and a property to help you form an expression.\n\n`LastModifiedDateTime` can also be filtered with `eq`, `gt`, `ge`, `lt` and `le`, combined with `and` for a range, e.g. `/v3/ClientGroups?$filter=LastModifiedDateTime ge 2026-11-01T00:00:00Z and LastModifiedDateTime lt 2026-12-01T00:00:00Z`. It's compared to the whole second, and a value without a time zone offset is read as UTC. `gt`, `ge`, `lt` and `le` on `FullName` return a `400`.\n\n`$orderby` accepts `FullName` or `LastModifiedDateTime`, each with an optional `desc`. Only one property can be given; more than one returns a `400`.\n",
         "operationId": "getClientGroups",
         "responses": {
           "200": {
@@ -8478,6 +8498,14 @@
                 "value": "FullName eq 'Sample Company'",
                 "summary": "The full name of the organization equals 'Sample Company'"
               },
+              "LastModifiedDateTime": {
+                "value": "LastModifiedDateTime ge 2026-11-23T00:00:00Z",
+                "summary": "Return only the Organizations modified at or after 2026-11-23T00:00:00Z. Supports eq, gt, ge, lt and le, combined with and for a range."
+              },
+              "ChangedSinceLastRequest": {
+                "value": "LastModifiedDateTime ge 2026-11-30T09:15:00Z",
+                "summary": "Return the Organizations added or changed since your last request, sent at 09:15 UTC on 2026-11-30. Record the time you send each request and filter on it the next time; use ge rather than gt so an Organization changed in the same second isn't missed."
+              },
               "emailAddress": {
                 "value": "EmailAddress eq 'karbon@example.com'",
                 "summary": "The email address of the organization equals 'karbon@example.com'"
@@ -8515,7 +8543,7 @@
             "$ref": "#/components/parameters/TopRecords"
           }
         ],
-        "description": "Use the `GET` method on this endpoint to receive a paginated list of Organizations from your tenant.   Using the query parameters available to this endpoint,  you can also filter the list of Organizations by their full name, email address, or external key.\n\n**Notes**\n\n* This endpoint returns a maximum of 100 Organizations at once.\n* If the query results in more than 100 Organizations, a link to the next set of the results will be given in the `@odata.nextLink` field of the response.\n* The `$filter` query parameter supports 2 logical operators - `eq` and `and` - and 3 properties to help you form an expression. Usage examples below<\n\n<table>\n<thead>\n<tr>\n<th>Logical Operators</th>\n<th>Purpose</th>\n<th>FullName</th>\n<th>EmailAddress</th>\n<th>ExternalKey</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>eq</td>\n<td>Full-text search</td>\n<td>/v3/Organizations?$filter=FullName eq 'Sample Company'</td>\n<td>/v3/Organizations?$filter=EmailAddress eq 'info@samplecompany.com'</td>\n<td>/v3/Organizations?$filter=ExternalKey eq '123987456'</td>\n</tr>\n<tr>\n<td>and</td>\n<td>Combines properties</td>\n<td colspan = \"3\">/v3/Organizations?$filter=FullName eq 'Sample Company' and EmailAddress eq 'info@samplecompany.com'</td>\n</tr>\n</tbody>\n</table>\n",
+        "description": "Use the `GET` method on this endpoint to receive a paginated list of Organizations from your tenant.   Using the query parameters available to this endpoint,  you can also filter the list of Organizations by their full name, email address, or external key.\n\n**Notes**\n\n* This endpoint returns a maximum of 100 Organizations at once.\n* If the query results in more than 100 Organizations, a link to the next set of the results will be given in the `@odata.nextLink` field of the response.\n* The `$filter` query parameter supports 2 logical operators - `eq` and `and` - and 3 properties to help you form an expression. Usage examples below<\n\n<table>\n<thead>\n<tr>\n<th>Logical Operators</th>\n<th>Purpose</th>\n<th>FullName</th>\n<th>EmailAddress</th>\n<th>ExternalKey</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>eq</td>\n<td>Full-text search</td>\n<td>/v3/Organizations?$filter=FullName eq 'Sample Company'</td>\n<td>/v3/Organizations?$filter=EmailAddress eq 'info@samplecompany.com'</td>\n<td>/v3/Organizations?$filter=ExternalKey eq '123987456'</td>\n</tr>\n<tr>\n<td>and</td>\n<td>Combines properties</td>\n<td colspan = \"3\">/v3/Organizations?$filter=FullName eq 'Sample Company' and EmailAddress eq 'info@samplecompany.com'</td>\n</tr>\n</tbody>\n</table>\n\n`LastModifiedDateTime` can also be filtered with `eq`, `gt`, `ge`, `lt` and `le`, combined with `and` for a range, e.g. `/v3/Organizations?$filter=LastModifiedDateTime ge 2026-11-01T00:00:00Z and LastModifiedDateTime lt 2026-12-01T00:00:00Z`. It's compared to the whole second, and a value without a time zone offset is read as UTC. `gt`, `ge`, `lt` and `le` on any other property return a `400`.\n",
         "operationId": "getAllOrganizations",
         "responses": {
           "200": {
