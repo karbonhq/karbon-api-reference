@@ -84,7 +84,7 @@ Supported operators vary by endpoint and field — not all operators work with a
 | `GET /v3/Contacts`              | `LastModifiedDateTime` (compared to the whole second; no offset = UTC)                                                                                                            | `eq`, `gt`, `ge`, `lt`, `le`, `and` |
 | `GET /v3/Organizations`         | `FullName`, `EmailAddress`, `ContactType`, `ExternalKey`†                                                                                                                         | `eq`, `contains`, `and`             |
 | `GET /v3/Organizations`         | `LastModifiedDateTime` (compared to the whole second; no offset = UTC)                                                                                                            | `eq`, `gt`, `ge`, `lt`, `le`, `and` |
-| `GET /v3/ClientGroups`          | `FullName`                                                                                                                                                        | `eq` only                           |
+| `GET /v3/ClientGroups`          | `FullName`                                                                                                                                                        | `eq`, `contains`, `and`             |
 | `GET /v3/ClientGroups`          | `LastModifiedDateTime` (compared to the whole second; no offset = UTC)                                                                                            | `eq`, `gt`, `ge`, `lt`, `le`, `and` |
 | `GET /v3/Teams`                 | `Name`                                                                                                                                                            | `eq` only                           |
 | `GET /v3/Roles`                 | `Name`                                                                                                                                                            | `eq` only                           |
@@ -126,7 +126,7 @@ Append ` desc` to any sortable field for descending order.
 | ------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `GET /v3/Contacts`              | `FullName`, `LastModifiedDateTime`                                                                    |
 | `GET /v3/Organizations`         | `FullName`, `LastModifiedDateTime`                                                                    |
-| `GET /v3/ClientGroups`          | `FullName`, `LastModifiedDateTime` (default: `ClientGroupKey`; one field only, more returns `400`)     |
+| `GET /v3/ClientGroups`          | `FullName`, `LastModifiedDateTime` (default: `FullName`; one field only, more returns `400`)          |
 | `GET /v3/WorkItems`             | `StartDate`, `DeadlineDate`                                                                           |
 | `GET /v3/Timesheets`            | `StartDate`, `EndDate`                                                                                |
 | `GET /v3/IndividualTimeEntries` | `Date`                                                                                                |
